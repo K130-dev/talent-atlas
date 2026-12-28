@@ -1,10 +1,10 @@
 import { motion } from 'framer-motion'
-import { RotateCcw, Share2 } from 'lucide-react'
+import { Minus, Plus, RotateCcw, Share2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
-const W = 440
+const W = 500
 /** 较矮的画布，侧栏里少占纵向空间，多留给 Talent Card */
-const H = 280
+const H = 268
 const NEBULA_HUES = [258, 189, 330]
 
 const MIN_SCALE = 0.45
@@ -22,18 +22,18 @@ function clientToSvg(svgRef, clientX, clientY) {
 
 function layoutGraph(network, seed) {
   const cx = W / 2
-  const cy = H / 2 + 6
+  const cy = H / 2
   const n = Math.max(network.length, 1)
 
   const nodes = network.map((node, i) => {
     const jitter = (((seed + i * 29) % 100) / 1000) * 1.4 - 0.07
     const angle = (i / n) * Math.PI * 2 - Math.PI / 2 + jitter
-    const r = 82 + ((seed * 11 + i * 19) % 32) * 0.55
-    const x = cx + Math.cos(angle) * r
+    const r = 89 + ((seed * 11 + i * 19) % 12) * 0.4
+    const x = cx + Math.cos(angle) * r * 1.86
     const y = cy + Math.sin(angle) * r
     const hue = NEBULA_HUES[i % NEBULA_HUES.length]
     const major = i % 4 === 0 || (node.weight ?? 50) > 75
-    const nodeR = major ? 8 : 5.5
+    const nodeR = major ? 6 : 5
     return { ...node, x, y, hue, nodeR, angle, major }
   })
 
@@ -53,18 +53,6 @@ function layoutGraph(network, seed) {
   return { cx, cy, nodes, satEdges }
 }
 
-function labelOffset(node, cx, cy) {
-  const dx = node.x - cx
-  const dy = node.y - cy
-  const len = Math.hypot(dx, dy) || 1
-  const ux = dx / len
-  const uy = dy / len
-  return {
-    tx: node.x + ux * 20,
-    ty: node.y + uy * 18,
-  }
-}
-
 /**
  * @param {{ network: object[], centerName: string, seed?: number }} props
  */
@@ -72,31 +60,29 @@ export default function WorkNetwork({ network, centerName, seed = 0 }) {
   const graph = useMemo(() => layoutGraph(network, seed), [network, seed])
 
   const svgRef = useRef(null)
-  const [pan, setPan] = useState({ x: 0, y: 0 })
-  const [scale, setScale] = useState(1)
+  const [{ pan, scale }, setView] = useState({ pan: { x: 0, y: 0 }, scale: 1 })
   const dragRef = useRef({ active: false, pid: 0 })
 
-  const resetView = useCallback(() => {
-    setPan({ x: 0, y: 0 })
-    setScale(1)
-  }, [])
-
-  const onWheel = useCallback((e) => {
-    e.preventDefault()
-    const { x: mx, y: my } = clientToSvg(svgRef, e.clientX, e.clientY)
-    const factor = e.deltaY > 0 ? 0.9 : 1.1
-    const hx = W / 2
-    const hy = H / 2
-    setScale((kPrev) => {
-      const kNext = Math.min(MAX_SCALE, Math.max(MIN_SCALE, kPrev * factor))
-      if (kNext === kPrev) return kPrev
-      setPan((pPrev) => ({
-        x: mx - hx - (kNext / kPrev) * (mx - pPrev.x - hx),
-        y: my - hy - (kNext / kPrev) * (my - pPrev.y - hy),
-      }))
-      return kNext
+  const resetView = useCallback(() => setView({ pan: { x: 0, y: 0 }, scale: 1 }), [])
+  const zoom = useCallback((factor, point = { x: W / 2, y: H / 2 }) => {
+    setView(({ pan, scale }) => {
+      const next = Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale * factor))
+      const dx = point.x - W / 2,
+        dy = point.y - H / 2
+      return {
+        scale: next,
+        pan: { x: dx - (next / scale) * (dx - pan.x), y: dy - (next / scale) * (dy - pan.y) },
+      }
     })
   }, [])
+
+  const onWheel = useCallback(
+    (e) => {
+      e.preventDefault()
+      zoom(e.deltaY > 0 ? 0.9 : 1.1, clientToSvg(svgRef, e.clientX, e.clientY))
+    },
+    [zoom],
+  )
 
   useEffect(() => {
     const el = svgRef.current
@@ -105,10 +91,7 @@ export default function WorkNetwork({ network, centerName, seed = 0 }) {
     return () => el.removeEventListener('wheel', onWheel)
   }, [onWheel])
 
-  useEffect(() => {
-    setPan({ x: 0, y: 0 })
-    setScale(1)
-  }, [seed])
+  useEffect(resetView, [seed, resetView])
 
   const onPointerDown = useCallback((e) => {
     if (e.button !== 0) return
@@ -123,7 +106,7 @@ export default function WorkNetwork({ network, centerName, seed = 0 }) {
     const rect = el.getBoundingClientRect()
     const dx = (e.movementX / rect.width) * W
     const dy = (e.movementY / rect.height) * H
-    setPan((p) => ({ x: p.x + dx, y: p.y + dy }))
+    setView(({ pan, scale }) => ({ scale, pan: { x: pan.x + dx, y: pan.y + dy } }))
   }, [])
 
   const onPointerUp = useCallback((e) => {
@@ -140,146 +123,116 @@ export default function WorkNetwork({ network, centerName, seed = 0 }) {
 
   if (!network?.length) return null
 
-  const uid = `wn-${seed}`
-
+  const uid = 'wn-' + seed
   return (
-    <div className="relative mt-3 shrink-0 overflow-hidden rounded-lg border border-violet-100/80 bg-gradient-to-b from-violet-50/45 to-indigo-50/25">
-      <div className="relative z-[1] flex flex-wrap items-center justify-between gap-2 border-b border-violet-100/70 bg-white/70 px-3 py-2.5">
-        <div className="flex min-w-0 items-center gap-2">
-          <Share2 className="h-4 w-4 shrink-0 text-violet-600/90" strokeWidth={2} aria-hidden />
-          <div>
-            <h3 className="text-sm font-semibold text-slate-800">工作网络</h3>
-            <p className="text-[10px] text-violet-600/75">滚轮缩放 · 拖拽平移</p>
-          </div>
+    <section className="work">
+      <header>
+        <h3>
+          <Share2 />
+          工作网络
+        </h3>
+        <div>
+          <button
+            className="icon"
+            aria-label="缩小工作网络"
+            disabled={scale <= MIN_SCALE}
+            onClick={() => zoom(1 / 1.2)}
+          >
+            <Minus />
+          </button>
+          <button
+            className="icon"
+            aria-label="放大工作网络"
+            disabled={scale >= MAX_SCALE}
+            onClick={() => zoom(1.2)}
+          >
+            <Plus />
+          </button>
+          <button className="icon" aria-label="复位工作网络" onClick={resetView}>
+            <RotateCcw />
+          </button>
         </div>
-        <button
-          type="button"
-          onClick={resetView}
-          className="flex shrink-0 items-center gap-1 rounded-md border border-violet-200/80 bg-white/90 px-2 py-1 text-[11px] font-medium text-violet-700 shadow-sm transition hover:bg-violet-50"
-          title="复位视图"
-        >
-          <RotateCcw className="h-3 w-3" strokeWidth={2.2} aria-hidden />
-          复位
-        </button>
-      </div>
-
-      <motion.div
-        className="relative z-[1] w-full px-1.5 pb-2"
-        initial={{ opacity: 0, scale: 0.98 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.45, ease: 'easeOut' }}
+      </header>
+      <motion.svg
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        ref={svgRef}
+        viewBox={'0 0 ' + W + ' ' + H}
+        role="img"
+        aria-label={centerName + ' 的工作网络，可滚轮缩放、拖拽平移'}
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerCancel={onPointerUp}
       >
-        <svg
-          ref={svgRef}
-          viewBox={`0 0 ${W} ${H}`}
-          className="mx-auto block h-auto w-full max-h-[220px] max-w-[min(100%,400px)] cursor-grab touch-none select-none active:cursor-grabbing"
-          style={{ touchAction: 'none' }}
-          role="img"
-          aria-label={`${centerName} 的工作网络，可滚轮缩放、拖拽平移`}
-          onPointerDown={onPointerDown}
-          onPointerMove={onPointerMove}
-          onPointerUp={onPointerUp}
-          onPointerCancel={onPointerUp}
-        >
-          <defs>
-            <radialGradient id={`${uid}-hub`} cx="35%" cy="30%">
-              <stop offset="0%" stopColor="#818cf8" />
-              <stop offset="50%" stopColor="#6366f1" />
-              <stop offset="100%" stopColor="#5b21b6" />
-            </radialGradient>
-          </defs>
-
-          <g transform={gTransform}>
-            {/* 卫星间弱连接 */}
-            {graph.satEdges.map((e, i) => (
+        <defs>
+          <linearGradient id={uid} x1="0" y1="0" x2="1" y2="1">
+            <stop stopColor="#29acf9" />
+            <stop offset=".53" stopColor="#5465f5" />
+            <stop offset="1" stopColor="#9762ff" />
+          </linearGradient>
+        </defs>
+        <g transform={gTransform}>
+          {graph.satEdges.map(({ a, b }, i) => (
+            <line
+              key={i}
+              x1={a.x}
+              y1={a.y}
+              x2={b.x}
+              y2={b.y}
+              stroke="var(--accent)"
+              opacity=".22"
+              strokeDasharray="4 4"
+            />
+          ))}
+          {graph.nodes.map((n) => (
+            <g key={n.id} style={{ color: 'hsl(' + n.hue + ',85%,61%)' }}>
               <line
-                key={`sat-${i}`}
-                x1={e.a.x}
-                y1={e.a.y}
-                x2={e.b.x}
-                y2={e.b.y}
-                stroke="rgba(129, 140, 248, 0.28)"
-                strokeWidth={0.85 / scale}
-              />
-            ))}
-
-            {/* 中心 → 卫星 */}
-            {graph.nodes.map((node) => (
-              <line
-                key={`hub-${node.id}`}
                 x1={graph.cx}
                 y1={graph.cy}
-                x2={node.x}
-                y2={node.y}
-                stroke="rgba(99, 102, 241, 0.32)"
-                strokeWidth={1 / scale}
-                opacity={0.92}
+                x2={n.x}
+                y2={n.y}
+                stroke="currentColor"
+                strokeWidth="1.4"
+                opacity=".49"
               />
-            ))}
-
-            {/* 卫星节点 */}
-            {graph.nodes.map((node) => {
-              const fill = node.major ? '#6366f1' : '#a5b4fc'
-              return (
-                <circle
-                  key={`g-${node.id}`}
-                  cx={node.x}
-                  cy={node.y}
-                  r={node.nodeR}
-                  fill={fill}
-                  stroke="#fff"
-                  strokeWidth={1.2 / scale}
-                />
-              )
-            })}
-
-            <circle
-              cx={graph.cx}
-              cy={graph.cy}
-              r={16}
-              fill={`url(#${uid}-hub)`}
-              stroke="#fff"
-              strokeWidth={1.5 / scale}
-            />
-
-            {graph.nodes.map((node) => {
-              const { tx, ty } = labelOffset(node, graph.cx, graph.cy)
-              return (
-                <text
-                  key={`t-${node.id}`}
-                  x={tx}
-                  y={ty}
-                  textAnchor="middle"
-                  dominantBaseline="middle"
-                  fill="#0f172a"
-                  style={{
-                    fontSize: node.major ? 12 : 11,
-                    fontWeight: node.major ? 650 : 500,
-                    letterSpacing: '0.02em',
-                  }}
-                >
-                  {node.name}
+              <circle cx={n.x} cy={n.y} r={n.nodeR + 6} fill="currentColor" fillOpacity=".12" />
+              <circle
+                cx={n.x}
+                cy={n.y}
+                r={n.nodeR}
+                stroke="var(--paper)"
+                strokeWidth="1.5"
+                fill="currentColor"
+              />
+            </g>
+          ))}
+          {graph.nodes.map((n) => {
+            const dx = Math.abs(n.x - graph.cx) < 50 ? 53 : n.x < graph.cx ? -42 : 42
+            return (
+              <g key={n.id} transform={'translate(' + (n.x + dx) + ' ' + n.y + ')'} textAnchor="middle">
+                <title>
+                  {n.org} · {n.relation}
+                </title>
+                <text y="-3" fill="var(--ink)" fontSize="15" fontWeight="650">
+                  {n.name}
                 </text>
-              )
-            })}
-
-            <text
-              x={graph.cx}
-              y={graph.cy + 5}
-              textAnchor="middle"
-              dominantBaseline="middle"
-              fill="white"
-              style={{
-                fontSize: 11,
-                fontWeight: 700,
-                letterSpacing: '0.06em',
-              }}
-            >
-              {centerName.slice(0, 2)}
+                <text y="15" fill="var(--muted)" fontSize="13">
+                  {n.relation}
+                </text>
+              </g>
+            )
+          })}
+          <g transform={'translate(' + graph.cx + ' ' + graph.cy + ')'}>
+            <circle r="45" stroke="var(--accent)" strokeOpacity=".25" fill="none" />
+            <circle r="38" fill="var(--accent)" opacity=".14" />
+            <circle r="31" fill={'url(#' + uid + ')'} stroke="var(--paper)" strokeWidth="2" />
+            <text textAnchor="middle" y="5" fill="white" fontSize="14" fontWeight="700">
+              {centerName}
             </text>
           </g>
-        </svg>
-      </motion.div>
-    </div>
+        </g>
+      </motion.svg>
+    </section>
   )
 }

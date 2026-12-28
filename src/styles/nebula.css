@@ -1,0 +1,199 @@
+.nebula {
+  min-height: 310px;
+  flex: 1;
+  position: relative;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+}
+.nebula:active {
+  cursor: grabbing;
+}
+.nebula canvas {
+  position: absolute;
+  width: 100%;
+  height: calc(100% + 180px);
+  left: 0;
+  pointer-events: none;
+  mask-image: linear-gradient(transparent, black 35%, black 88%, #0007);
+}
+.atlas .talent-node {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 36px;
+  height: 36px;
+  margin: -18px;
+  border-radius: 50%;
+  z-index: 1;
+  --color: hsl(var(--tone) 92% 59%);
+}
+.atlas .talent-node[hidden] {
+  display: none;
+}
+.dark .talent-node {
+  --color: hsl(var(--tone) 96% 71%);
+}
+.talent-node i {
+  width: 12px;
+  height: 12px;
+  background: var(--color);
+  border-radius: 50%;
+  border: 2px solid white;
+  box-shadow:
+    0 0 0 5px color-mix(in srgb, var(--color) 16%, transparent),
+    0 0 17px 5px color-mix(in srgb, var(--color) 42%, transparent);
+  transition: transform 0.25s;
+}
+.talent-node i:after {
+  content: '';
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--color) 55%, transparent);
+}
+.talent-node span,
+.talent-node strong {
+  position: absolute;
+  white-space: nowrap;
+  pointer-events: auto;
+  color: var(--body);
+  font-weight: 600;
+  font-size: 13px;
+  left: 35px;
+  line-height: 24px;
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--paper) 79%, transparent);
+  border: 1px solid var(--edge);
+  padding: 0 9px;
+  box-shadow: 0 2px 10px #2735820c;
+}
+.talent-node.flip span {
+  left: auto;
+  right: 35px;
+}
+.talent-node.unnamed:not(:hover, :focus-visible) span {
+  display: none;
+}
+.talent-node.unnamed:not(:hover, :focus-visible) i {
+  width: 9px;
+  height: 9px;
+  border-width: 1px;
+}
+.talent-node.unnamed:not(:hover, :focus-visible) i:after {
+  inset: 9px;
+}
+.atlas .talent-node:is(:hover, :focus-visible) {
+  z-index: 2;
+}
+.talent-node:is(:hover, :focus-visible) i {
+  transform: scale(1.25);
+}
+.talent-node:is(:hover, :focus-visible) i:after {
+  inset: -6px;
+}
+.talent-node:is(:hover, :focus-visible) span {
+  color: var(--ink);
+  background: var(--paper);
+}
+.talent-node strong {
+  bottom: 43px;
+  left: 0;
+  pointer-events: none;
+  font-weight: 500;
+  padding: 7px 14px;
+  background: var(--paper);
+  box-shadow: 0 6px 22px #292c661f;
+}
+.talent-node.right strong {
+  left: auto;
+  right: 0;
+}
+.talent-node.below strong {
+  bottom: auto;
+  top: 43px;
+}
+.map-tools {
+  display: flex;
+  align-items: center;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: clamp(16px, 3.6svh, 40px);
+  border-radius: 28px;
+  padding: 5px 7px 5px 17px;
+  background: color-mix(in srgb, var(--paper) 87%, transparent);
+  border: 1px solid var(--edge);
+  box-shadow: 0 6px 20px #343e930d;
+  color: var(--muted);
+  white-space: nowrap;
+  z-index: 3;
+}
+.map-tools span {
+  font-size: 13px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.map-tools span:after {
+  content: '';
+  width: 1px;
+  height: 16px;
+  background: color-mix(in srgb, var(--muted) 24%, transparent);
+  margin: 0 6px;
+}
+.map-tools .icon svg,
+.map-tools span svg {
+  width: 16px;
+  height: 16px;
+}
+@media (max-width: 740px) {
+  .nebula {
+    min-height: 280px;
+  }
+  .map-tools {
+    bottom: 18px;
+    padding-block: 3px;
+  }
+  .map-tools span,
+  .talent-node span {
+    font-size: 12px;
+  }
+  .map-tools button.icon {
+    height: 32px;
+    width: 32px;
+  }
+  .talent-node span {
+    padding: 0 6px;
+  }
+}
+@media (max-height: 715px) {
+  .nebula {
+    min-height: 240px;
+  }
+}
+
+.nebula.no-canvas {
+  display: flex;
+  gap: 16px;
+  justify-content: center;
+  align-content: center;
+  flex-wrap: wrap;
+  cursor: default;
+  padding: 30px 6% 100px;
+}
+.no-canvas .talent-node {
+  --tone: 234;
+  position: static;
+  width: auto;
+  height: 38px;
+  margin: 0;
+  gap: 12px;
+}
+.no-canvas .talent-node span {
+  position: static;
+}
+.no-canvas .talent-node i:after,
+.no-canvas .talent-node strong {
+  display: none;
+}
