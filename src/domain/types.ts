@@ -34,7 +34,8 @@ export type Restricted = Pick<Employee, 'id' | 'org' | 'city' | 'tags'> & {
 }
 export type Person = Employee | Restricted
 
-export type Field = 'level' | 'tenure' | 'track' | 'org' | 'city' | 'degree' | 'source' | 'overseas'
+export type Field =
+  'discipline' | 'level' | 'tenure' | 'track' | 'org' | 'city' | 'degree' | 'source' | 'overseas'
 export type Filters = Partial<Record<Field, string[]>>
 export type Search = { text: string; filters: Filters; visibleOnly: boolean }
 export type Condition = { field: Field | 'term'; value: string; label: string }

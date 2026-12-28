@@ -1,8 +1,10 @@
+import { discipline } from './constellations.ts'
 import { aliases, fieldWords, synonyms, terms as keywords } from './vocabulary.ts'
 import type { Condition, Field, Filters, Hit, Match, Person, Search, Sort } from './types.ts'
 
 export const emptySearch: Search = { text: '', filters: {}, visibleOnly: false }
 export const fields: Record<Field, string> = {
+  discipline: '专业领域',
   city: '工作城市',
   org: '组织',
   track: '职能方向',
@@ -150,6 +152,7 @@ export function groupConditions(conditions: Condition[]): Filters {
 function satisfies(person: Person, field: Field, value: string) {
   if (field === 'org' || field === 'city') return person[field] === value
   if (person.restricted) return false
+  if (field === 'discipline') return discipline(person) === value
   if (field === 'level' || field === 'tenure')
     return value.endsWith('+')
       ? person[field] >= Number(value.slice(0, -1))

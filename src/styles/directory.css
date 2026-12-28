@@ -80,7 +80,7 @@
   opacity: 0;
 }
 .sort:focus-within {
-  outline: 2px solid #77cfb9;
+  outline: 2px solid #7280ed;
   outline-offset: 5px;
 }
 .sort svg:last-of-type {
@@ -127,8 +127,8 @@
 }
 .card:has(.open-profile:hover),
 .card:focus-within {
-  border-color: #abd8d1;
-  box-shadow: 0 5px 16px #244c5710;
+  border-color: #a5aefe;
+  box-shadow: 0 5px 16px #4554a81c;
 }
 .card-top {
   display: flex;
@@ -291,7 +291,7 @@
   outline: none;
 }
 .open-profile:focus-visible::after {
-  outline: 3px solid #17b89b80;
+  outline: 3px solid #5264ed88;
 }
 .open-profile svg,
 .compare-action svg {

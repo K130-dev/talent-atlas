@@ -1,8 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
-  <g transform="rotate(-34 20 20)" stroke-width="3.1">
-    <circle cx="20" cy="20" r="16.3" stroke="#008675"/>
-    <ellipse cx="20" cy="20" rx="8.1" ry="16.3" stroke="#00AA91"/>
-    <ellipse cx="20" cy="20" rx="18.7" ry="6.3" fill="none" stroke="#009983" transform="rotate(-4 20 20)"/>
-  </g>
-  <circle cx="32.5" cy="9" r="4.3" fill="#00B79B" stroke="white" stroke-width="1.7"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44" fill="none">
+  <defs><linearGradient id="a" x1="0" y1=".25" x2="1" y2=".75">
+    <stop stop-color="#148bff"/><stop offset="1" stop-color="#794afa"/>
+  </linearGradient></defs>
+  <path d="M9 30 21 7 35 31 9 30 28 21" stroke="url(#a)" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/>
+  <circle cx="9" cy="30" r="7.1" fill="#1c8cff" stroke="white" stroke-width="1.5"/>
+  <circle cx="21" cy="7" r="6.2" fill="#5068ff" stroke="white" stroke-width="1.5"/>
+  <circle cx="35" cy="31" r="7.1" fill="#8252f4" stroke="white" stroke-width="1.5"/>
 </svg>

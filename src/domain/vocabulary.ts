@@ -1,3 +1,4 @@
+import { fieldsOfWork } from './constellations.ts'
 import type { Field } from './types.ts'
 
 export const synonyms = new Map<string, string[]>(
@@ -104,6 +105,7 @@ export const aliases: Partial<Record<Field, Record<string, string>>> = {
   overseas: { 海归: '海外学历' },
 }
 export const fieldWords: Partial<Record<Field, string[]>> = {
+  discipline: [...fieldsOfWork],
   org: [
     '机票事业群',
     '大住宿事业群',

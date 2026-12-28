@@ -1,3 +1,5 @@
+import { employees } from '../data/employees.ts'
+import { discipline, connectionsOf, type NetworkMode } from '../domain/constellations.ts'
 import {
   ArrowDownWideNarrow,
   ArrowRight,
@@ -11,6 +13,8 @@ import {
   Mail,
   MapPin,
   SearchX,
+  Network,
+  Waypoints,
 } from 'lucide-react'
 import type { Employee, Hit, Restricted, Sort } from '../domain/types.ts'
 import { CompareButton, Highlight, Portrait, SaveButton, type Actions } from './Shared.tsx'
@@ -120,7 +124,7 @@ function PrivateCard({ person }: { person: Restricted }) {
 
 export function Identity({ person }: { person: Employee }) {
   return (
-    <div className="identity">
+    <div className="identity" data-field={discipline(person)}>
       <Portrait index={person.portrait} />
       <div>
         <h3>
@@ -159,7 +163,9 @@ export function TalentCard({
   hit,
   open,
   actionsFor,
+  mode,
 }: {
+  mode: NetworkMode
   hit: Hit
   open: () => void
   actionsFor: (p: Employee) => Actions
@@ -204,7 +210,14 @@ export function TalentCard({
       </p>
       <footer>
         <CompareButton person={person} actions={actions} />
-        {score !== null && <span className="score">{score}% 匹配</span>}
+        {score !== null ? (
+          <span className="score">{score}% 匹配</span>
+        ) : (
+          <span className="score connections-count">
+            {mode === 'work' ? <Network /> : <Waypoints />}
+            {connectionsOf(person, employees, mode).length} 位{mode === 'work' ? '协作同事' : '相似同事'}
+          </span>
+        )}
         <button className="open-profile" onClick={open} aria-label={'查看' + person.name + '的档案'}>
           查看档案
           <ArrowRight />

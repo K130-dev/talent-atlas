@@ -1,5 +1,7 @@
+import { useCompact } from './useCompact.ts'
+import { fieldsOfWork } from '../domain/constellations.ts'
 import { useEffect, useRef, useState } from 'react'
-import { ArrowUpRight, Search as SearchIcon, SlidersHorizontal, X } from 'lucide-react'
+import { ArrowUpRight, ArrowRight, Sparkles, SlidersHorizontal, X } from 'lucide-react'
 import { employees } from '../data/employees.ts'
 import {
   condition,
@@ -13,21 +15,27 @@ import {
 import type { Field, Person, Search } from '../domain/types.ts'
 import { Panel } from './Shared.tsx'
 
-const examples = ['做过国际化项目的研发', 'P7 以上的架构师', '有用户增长经验的产品经理']
+const examples = [
+  ['做过国际化项目的研发', '国际化研发'],
+  ['P7 以上的架构师', 'P7+ 架构师'],
+  ['有用户增长经验的产品经理', '用户增长产品经理'],
+]
 
 export function SearchBox({
   search,
   change,
   submit,
   filter,
-  favorites,
+  section,
 }: {
   search: Search
   change: (next: Search) => void
   submit: (next: Search) => void
   filter: () => void
-  favorites: boolean
+  section: 'discover' | 'library' | 'saved'
 }) {
+  const mobile = useCompact()
+  const favorites = section === 'saved'
   const input = useRef<HTMLInputElement>(null)
   const parsed = parseQuery(search.text)
   const manual = filterConditions(search.filters)
@@ -54,15 +62,17 @@ export function SearchBox({
     input.current?.focus()
   }
   return (
-    <section className={'hero' + (favorites ? ' compact' : '')}>
+    <section className="hero">
       <div className="container">
         <h1>
-          {favorites ? '我的收藏' : '发现理想人才'}
-          {!favorites && (
-            <svg className="twinkle" viewBox="0 0 36 36" aria-hidden="true">
-              <path d="M14.5 5Q16.5 17.5 28 20Q16.5 22.5 14.5 35Q12.5 22.5 1 20Q12.5 17.5 14.5 5Z" />
-              <path d="M28 0Q29 7 36 8Q29 9 28 16Q27 9 20 8Q27 7 28 0Z" />
-            </svg>
+          {favorites ? (
+            '我的收藏'
+          ) : section === 'library' ? (
+            '人才库'
+          ) : (
+            <>
+              <span>Discover Talent</span>in the Flow
+            </>
           )}
         </h1>
         <form
@@ -73,7 +83,7 @@ export function SearchBox({
             input.current?.blur()
           }}
         >
-          <SearchIcon className="magnifier" />
+          <Sparkles className="magnifier" />
           <input
             aria-label="搜索人才"
             enterKeyHint="search"
@@ -83,9 +93,13 @@ export function SearchBox({
             autoComplete="off"
             maxLength={160}
             placeholder={
-              favorites
-                ? '在收藏中搜索姓名、技能或项目'
-                : '用自然语言描述你想找的人，或输入姓名、技能、项目…'
+              mobile
+                ? favorites
+                  ? '搜索我的收藏'
+                  : '姓名、技能或项目'
+                : favorites
+                  ? '在收藏中搜索姓名、技能或项目'
+                  : '描述你想找的人，或输入姓名、技能、项目'
             }
             onChange={(e) => change({ ...search, text: e.target.value })}
             onKeyDown={(e) => {
@@ -108,7 +122,9 @@ export function SearchBox({
             <span>筛选</span>
             {manual.length > 0 && <b>{manual.length}</b>}
           </button>
-          <button className="primary">搜索</button>
+          <button className="primary" title="搜索" aria-label="搜索">
+            <ArrowRight />
+          </button>
         </form>
         {active ? (
           <div className="conditions">
@@ -141,10 +157,13 @@ export function SearchBox({
         ) : (
           !favorites && (
             <div className="examples">
-              <span>试试搜索</span>
-              {examples.map((text) => (
-                <button key={text} onClick={() => submit({ ...search, text, filters: {} })}>
-                  {text}
+              {examples.map(([text, short]) => (
+                <button
+                  key={text}
+                  aria-label={text}
+                  onClick={() => submit({ ...search, text, filters: {} })}
+                >
+                  {mobile ? short : text}
                   <ArrowUpRight />
                 </button>
               ))}
@@ -157,6 +176,7 @@ export function SearchBox({
 }
 
 const facets: Record<Field, string[]> = {
+  discipline: [...fieldsOfWork],
   city: [...new Set(employees.map((p) => p.city))],
   org: [...new Set(employees.map((p) => p.org))],
   level: ['5', '6', '7', '8', '6+', '7+'],
@@ -228,6 +248,7 @@ export function FilterPanel({
               {[...new Set([...facets[field], ...(filters[field] ?? [])])].map((value) => (
                 <button
                   key={value}
+                  data-field={field === 'discipline' ? value : undefined}
                   aria-pressed={filters[field]?.includes(value) ?? false}
                   onClick={() => setFilters(toggleFilter(filters, field, value))}
                 >

@@ -1,5 +1,7 @@
+import type { NetworkMode } from '../domain/constellations.ts'
+import { Connections, ConnectionEvidence, TeamConnections } from './Connections.tsx'
 import { useState } from 'react'
-import { Columns2, Search, X } from 'lucide-react'
+import { Columns2, Search, X, ArrowLeft } from 'lucide-react'
 import type { Employee, Hit } from '../domain/types.ts'
 import { CompareButton, Highlight, Panel, Portrait, SaveButton, type Actions } from './Shared.tsx'
 import { Identity, Meta } from './Directory.tsx'
@@ -11,7 +13,19 @@ export function Profile({
   actions,
   close,
   onSkill,
+  previous,
+  back,
+  follow,
+  mode,
+  via,
+  setMode,
 }: {
+  mode: NetworkMode
+  via?: NetworkMode
+  setMode: (value: NetworkMode) => void
+  previous?: Employee
+  back: () => void
+  follow: (p: Employee) => void
   hit: Hit & { person: Employee }
   actions: Actions
   close: () => void
@@ -53,6 +67,12 @@ export function Profile({
       }
     >
       <div className="profile">
+        {previous && (
+          <button className="trail-back" onClick={back}>
+            <ArrowLeft />
+            返回 {previous.name} 的档案
+          </button>
+        )}
         <Identity person={p} />
         <Meta person={p} />
         <div className="tags">
@@ -68,6 +88,8 @@ export function Profile({
             </button>
           ))}
         </div>
+        {previous && via && <ConnectionEvidence from={previous} to={p} via={via} />}
+        <Connections mode={mode} setMode={setMode} person={p} follow={follow} />
         <div className="sections" role="group" aria-label="档案内容">
           {sections.map((title) => (
             <button key={title} aria-pressed={section === title} onClick={() => setSection(title)}>
@@ -186,6 +208,7 @@ const rows: [string, (p: Employee) => string][] = [
 export function Comparison({ people, close }: { people: Employee[]; close: () => void }) {
   return (
     <Panel title="人才对比" close={close} kind="comparison">
+      <TeamConnections people={people} />
       <table>
         <thead>
           <tr>

@@ -2,7 +2,8 @@ import {
   Bookmark,
   ChevronDown,
   CircleHelp,
-  Compass,
+  Orbit,
+  Users,
   History,
   Search as SearchIcon,
   X,
@@ -11,7 +12,7 @@ import type { Search } from '../domain/types.ts'
 import { filterConditions } from '../domain/search.ts'
 import { Panel, Portrait } from './Shared.tsx'
 
-export type Section = 'discover' | 'saved'
+export type Section = 'discover' | 'library' | 'saved'
 export type Overlay = 'history' | 'help' | 'account' | 'filter' | 'comparison'
 
 export function Navigation({
@@ -28,17 +29,24 @@ export function Navigation({
   return (
     <header className="site-header">
       <div className="container">
-        <a className="brand" href="./">
+        <button className="brand" onClick={() => navigate('discover')}>
           <img src="/favicon.svg" alt="" />
           Talent Atlas
-        </a>
+        </button>
         <nav aria-label="主导航">
           <button
             aria-current={section === 'discover' ? 'page' : undefined}
             onClick={() => navigate('discover')}
           >
-            <Compass />
-            人才发现
+            <Orbit />
+            人才星云
+          </button>
+          <button
+            aria-current={section === 'library' ? 'page' : undefined}
+            onClick={() => navigate('library')}
+          >
+            <Users />
+            人才库
           </button>
           <button
             aria-current={section === 'saved' ? 'page' : undefined}
@@ -47,12 +55,16 @@ export function Navigation({
             <Bookmark />
             我的收藏{savedCount > 0 && <small>{savedCount}</small>}
           </button>
-          <button onClick={() => open('history')}>
-            <History />
-            搜索历史
-          </button>
         </nav>
         <div className="utilities">
+          <button
+            className="icon"
+            onClick={() => open('history')}
+            title="搜索历史"
+            aria-label="搜索历史"
+          >
+            <History />
+          </button>
           <button aria-label="使用帮助" title="使用帮助" className="icon" onClick={() => open('help')}>
             <CircleHelp />
           </button>
@@ -144,6 +156,16 @@ export function InfoPanel({ account, close }: { account: boolean; close: () => v
         </div>
       ) : (
         <div className="guide">
+          <h4>探索人才星云</h4>
+          <p>
+            带光圈的节点代表可查看的员工，颜色区分专业领域。悬停或用 Tab
+            聚焦节点，查看相关同事和连线。点击节点打开档案。
+          </p>
+          <p>拖动网络或用方向键旋转，点击定位图标或按 Home 复位。背景细线和小圆点仅用来呈现空间层次。</p>
+          <h4>顺着关系找人</h4>
+          <p>
+            「协作网络」展示模拟的项目关系。「相似经验」根据两人的项目、工作内容和技能匹配共同主题。在档案中点击另一位同事，可以查看关联依据，再沿原路返回。
+          </p>
           <h4>快速找人</h4>
           <p>
             按 / 聚焦搜索框，输入姓名、工号、技能或自然语言。按 Enter 保存搜索，Esc

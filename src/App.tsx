@@ -1,4 +1,7 @@
-import { useState } from 'react'
+import type { NetworkMode } from './domain/constellations.ts'
+import { Nebula } from './components/Nebula.tsx'
+import { useEffect, useState } from 'react'
+import { NetworkBackdrop } from './components/NetworkField.tsx'
 import { employees, restricted } from './data/employees.ts'
 import { emptySearch, searchPeople } from './domain/search.ts'
 import type { Employee, Hit, Search, Sort } from './domain/types.ts'
@@ -22,10 +25,20 @@ function toggle(ids: number[], id: number) {
 
 export default function App() {
   const [section, setSection] = useState<Section>('discover')
+  const [mode, setMode] = useState<NetworkMode>('work')
+  const [paused, setPaused] = useState(() => matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    const preference = matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setPaused(preference.matches)
+    preference.addEventListener('change', update)
+    return () => preference.removeEventListener('change', update)
+  }, [])
   const [queries, setQueries] = useState({ discover: emptySearch, saved: emptySearch })
   const [sort, setSort] = useState<Sort>('综合排序')
   const [overlay, setOverlay] = useState<Overlay | null>(null)
-  const [selected, setSelected] = useState<Hit | null>(null)
+  const [trail, setTrail] = useState<(Hit & { via?: NetworkMode; mode?: NetworkMode })[]>([])
+  const selected = trail.at(-1)
+  const previous = trail.at(-2)?.person
   const [saved, setSaved] = useStored<number[]>(
     'saved',
     [],
@@ -38,7 +51,7 @@ export default function App() {
   const bookmarked = employees.filter((p) => saved.includes(p.id))
   const comparison = employees.filter((p) => comparing.includes(p.id))
   const people = favorites ? bookmarked : directory
-  const search = queries[section]
+  const search = favorites ? queries.saved : queries.discover
   const searching = Boolean(search.text.trim() || Object.keys(search.filters).length)
   const hits = searchPeople(people, search, sort)
   const title = searching
@@ -51,18 +64,18 @@ export default function App() {
 
   function close() {
     setOverlay(null)
-    setSelected(null)
+    setTrail([])
   }
   function navigate(next: Section) {
     setSection(next)
     window.scrollTo(0, 0)
   }
   function change(next: Search) {
-    setQueries((prev) => ({ ...prev, [section]: next }))
+    setQueries((prev) => ({ ...prev, [favorites ? 'saved' : 'discover']: next }))
   }
   function submit(next: Search, target = section) {
     const clean = { ...next, text: next.text.trim() }
-    setQueries((prev) => ({ ...prev, [target]: clean }))
+    setQueries((prev) => ({ ...prev, [target === 'saved' ? 'saved' : 'discover']: clean }))
     if (clean.text || Object.keys(clean.filters).length) {
       setHistory((prev) =>
         [clean, ...prev.filter((s) => JSON.stringify(s) !== JSON.stringify(clean))].slice(0, 20),
@@ -88,14 +101,33 @@ export default function App() {
         navigate={navigate}
         open={setOverlay}
       />
-      <main>
-        <SearchBox
-          search={search}
-          change={change}
-          favorites={favorites}
-          submit={submit}
-          filter={() => setOverlay('filter')}
-        />
+      <main className={section}>
+        <div className="sky">
+          {section !== 'discover' && <NetworkBackdrop />}
+          <SearchBox
+            search={search}
+            change={change}
+            section={section}
+            submit={submit}
+            filter={() => setOverlay('filter')}
+          />
+          {section === 'discover' && (
+            <Nebula
+              mode={mode}
+              setMode={setMode}
+              paused={paused}
+              setPaused={setPaused}
+              key={JSON.stringify([search, sort])}
+              hits={hits}
+              filtered={searching}
+              search={search}
+              change={change}
+              open={(hit) => setTrail([hit])}
+              library={() => navigate('library')}
+              suspended={!!overlay || !!selected}
+            />
+          )}
+        </div>
         <section className="container results" aria-label={title}>
           <Toolbar
             title={title}
@@ -114,7 +146,8 @@ export default function App() {
                 <TalentCard
                   key={hit.person.id}
                   hit={hit}
-                  open={() => setSelected(hit)}
+                  open={() => setTrail([hit])}
+                  mode={mode}
                   actionsFor={actionsFor}
                 />
               ))}
@@ -141,6 +174,18 @@ export default function App() {
       )}
       {selected && !selected.person.restricted && (
         <Profile
+          key={selected.person.id}
+          previous={previous && !previous.restricted ? previous : undefined}
+          back={() => setTrail(trail.slice(0, -1))}
+          mode={selected.mode ?? mode}
+          via={selected.via}
+          setMode={(next) => setTrail([...trail.slice(0, -1), { ...selected, mode: next }])}
+          follow={(person) => {
+            const via = selected.mode ?? mode
+            const match = hits.find((h) => h.person.id === person.id)
+            const next = match ?? { person, matches: [], unmatched: [], score: null }
+            setTrail([...trail, { ...next, via, mode: via }])
+          }}
           hit={{ ...selected, person: selected.person }}
           actions={actionsFor(selected.person)}
           close={close}

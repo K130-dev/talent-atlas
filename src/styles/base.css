@@ -8,16 +8,16 @@
 
 :root {
   font-family: Inter, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
-  color: #152638;
-  background: #f6f8fa;
-  --ink: #152638;
+  color: #111931;
+  background: #f5f6fc;
+  --ink: #111931;
   --body: #45566a;
   --muted: #67788b;
-  --line: #e1e7eb;
-  --subtle: #f2f5f7;
-  --accent: #008b79;
-  --deep: #007b6c;
-  --tint: #e4f7f2;
+  --line: #e2e5f0;
+  --subtle: #f2f4fc;
+  --accent: #5264ed;
+  --deep: #4a52d4;
+  --tint: #ebefff;
   --ease: 0.17s ease;
   font-size: 14px;
   line-height: 1.5;
@@ -77,7 +77,7 @@ button:disabled {
 button:focus-visible,
 a:focus-visible,
 select:focus-visible {
-  outline: 3px solid #26b49a88;
+  outline: 3px solid #7079f888;
   outline-offset: 3px;
 }
 svg {
@@ -99,7 +99,7 @@ h4 {
 mark {
   color: var(--deep);
   font-weight: 600;
-  background: #d9f7ee;
+  background: #dcf4ff;
   border-radius: 3px;
 }
 .container {
@@ -119,7 +119,7 @@ mark {
   background: var(--accent);
 }
 .primary:not(:disabled):hover {
-  background: #007766;
+  background: #4651de;
 }
 .secondary {
   border: 1px solid #d9e1e6;
