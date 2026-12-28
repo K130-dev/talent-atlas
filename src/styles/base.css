@@ -1,0 +1,156 @@
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  font-family: Inter, 'PingFang SC', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
+  color: #152638;
+  background: #f6f8fa;
+  --ink: #152638;
+  --body: #45566a;
+  --muted: #67788b;
+  --line: #e1e7eb;
+  --subtle: #f2f5f7;
+  --accent: #008b79;
+  --deep: #007b6c;
+  --tint: #e4f7f2;
+  --ease: 0.17s ease;
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+* {
+  box-sizing: border-box;
+}
+html {
+  scroll-padding-top: 94px;
+}
+body,
+h1,
+h2,
+h3,
+h4,
+p,
+fieldset,
+dl,
+dd,
+ol {
+  margin: 0;
+}
+input,
+button,
+select {
+  color: inherit;
+  font: inherit;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+button,
+a,
+select {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+button,
+a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    color var(--ease),
+    background var(--ease),
+    border-color var(--ease);
+}
+button:disabled {
+  opacity: 0.46;
+  cursor: default;
+}
+button:focus-visible,
+a:focus-visible,
+select:focus-visible {
+  outline: 3px solid #26b49a88;
+  outline-offset: 3px;
+}
+svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  stroke-width: 1.8;
+}
+h2 {
+  font-size: 21px;
+  letter-spacing: -0.04em;
+}
+h3 {
+  font-size: 18px;
+}
+h4 {
+  font-size: 15px;
+}
+mark {
+  color: var(--deep);
+  font-weight: 600;
+  background: #d9f7ee;
+  border-radius: 3px;
+}
+.container {
+  width: min(1184px, 90%);
+  margin: auto;
+}
+.primary,
+.secondary {
+  padding: 0 20px;
+  border-radius: 9px;
+  font-size: 14px;
+  height: 42px;
+  font-weight: 600;
+}
+.primary {
+  color: white;
+  background: var(--accent);
+}
+.primary:not(:disabled):hover {
+  background: #007766;
+}
+.secondary {
+  border: 1px solid #d9e1e6;
+  background: white;
+  color: var(--body);
+}
+.secondary:hover {
+  background: var(--subtle);
+}
+.icon {
+  width: 34px;
+  height: 34px;
+  color: var(--muted);
+  border-radius: 8px;
+  flex: none;
+}
+.icon:hover {
+  background: var(--subtle);
+  color: var(--ink);
+}
+.text-button {
+  color: var(--deep);
+  font-weight: 550;
+}
+.portrait {
+  width: 56px;
+  height: 56px;
+  display: inline-block;
+  flex: none;
+  border-radius: 50%;
+  background: #e6eef1 url('/portraits.webp') no-repeat;
+  background-size: 400% 400%;
+  box-shadow: inset 0 0 0 1px #1635440d;
+}
